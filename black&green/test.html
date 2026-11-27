@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>Pair Trading (Pyodide)</title>
+</head>
+<body>
+
+<h2>📊 Pair Trading Strategy (Pyodide)</h2>
+
+<button onclick="run()">백테스트 실행</button>
+
+<br><br>
+
+<img id="plot" />
+
+<pre id="metrics"></pre>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+
+<script>
+let pyodideReady = loadPyodide();
+
+// 샘플 데이터 (실제 yfinance 대신)
+function generateData() {
+  let n = 300;
+
+  let p1 = [];
+  let p2 = [];
+
+  let v1 = 100;
+  let v2 = 100;
+
+  for (let i = 0; i < n; i++) {
+    v1 += (Math.random() - 0.5) * 2;
+    v2 += (Math.random() - 0.5) * 1.5;
+
+    p1.push(v1);
+    p2.push(v2);
+  }
+
+  return { p1, p2 };
+}
+
+async function run() {
+  const pyodide = await pyodideReady;
+
+  await pyodide.loadPackage(["numpy", "pandas", "matplotlib"]);
+
+  const data = generateData();
+
+  pyodide.globals.set("p1", data.p1);
+  pyodide.globals.set("p2", data.p2);
+
+  let code = `
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import io, base64
+
+# -------------------
+# 데이터
+# -------------------
+stock1 = pd.Series(p1)
+stock2 = pd.Series(p2)
+
+# 로그 스프레드
+spread = np.log(stock1) - np.log(stock2)
+
+# z-score
+window = 20
+mean = spread.rolling(window).mean()
+std = spread.rolling(window).std()
+zscore = (spread - mean) / std
+
+# 시그널
+entry = 1.0
+exit = 0.0
+
+pos = 0
+position = []
+
+for z in zscore:
+    if np.isnan(z):
+        pos = 0
+    elif z > entry:
+        pos = -1
+    elif z < -entry:
+        pos = 1
+    elif abs(z) < exit:
+        pos = 0
+    position.append(pos)
+
+position = pd.Series(position)
+
+# 수익률
+ret1 = stock1.pct_change()
+ret2 = stock2.pct_change()
+
+strategy_ret = position.shift(1) * (ret1 - ret2)
+strategy_ret = strategy_ret.fillna(0)
+
+cum = (1 + strategy_ret).cumprod()
+
+# -------------------
+# 그래프
+# -------------------
+plt.figure(figsize=(10,5))
+plt.plot(cum, label="Pair Trading")
+plt.title("Backtest Result")
+plt.legend()
+
+buf = io.BytesIO()
+plt.savefig(buf, format="png")
+buf.seek(0)
+
+img = base64.b64encode(buf.read()).decode("utf-8")
+
+# 성과
+cagr = cum.iloc[-1] ** (252/len(cum)) - 1
+mdd = (cum / cum.cummax() - 1).min()
+sharpe = strategy_ret.mean() / strategy_ret.std() * np.sqrt(252)
+
+(img, cagr, mdd, sharpe)
+  `;
+
+  let result = pyodide.runPython(code);
+
+  let img = result[0];
+  let cagr = result[1];
+  let mdd = result[2];
+  let sharpe = result[3];
+
+  document.getElementById("plot").src =
+    "data:image/png;base64," + img;
+
+  document.getElementById("metrics").innerText =
+    `CAGR: ${cagr.toFixed(3)}\nMDD: ${mdd.toFixed(3)}\nSharpe: ${sharpe.toFixed(3)}`;
+}
+</script>
+
+</body>
+</html>
