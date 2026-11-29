@@ -129,7 +129,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .preview.is-on { opacity: 1; }
 
 /* 썸네일 placeholder (이미지가 생기면 background 대신 url(...)을 넣으세요) */
-.thumb-1 { background: linear-gradient(145deg, #3340ff, #9aa2ff); }
+.thumb-1 { background: url("./img/jongjinna.jpg"); }
 .thumb-2 { background: linear-gradient(145deg, #ff6b57, #ffc2a8); }
 .thumb-3 { background: linear-gradient(145deg, #1f1f2b, #5b5b78); }
 .thumb-4 { background: linear-gradient(145deg, #22b59a, #b7f0dd); }

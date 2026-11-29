@@ -19,7 +19,7 @@
   if (!reduceMotion) addEventListener('scroll', onScroll, { passive: true });
 
   /* 2) 직군 문구 타이핑 — 문구는 여기서 수정 */
-  const roles = ['Swap Sales', 'Trade', 'Execution'];
+  const roles = ['Swap Sales Trader', 'Traveler', 'Student'];
   const roleEl = $('#role');
   if (!reduceMotion) {
     let ri = 0, ci = roles[0].length, deleting = true;
@@ -44,7 +44,7 @@
       if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('is-active', a.dataset.spy === e.target.id));
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
-  ['work', 'about', 'contact'].forEach(id => spy.observe(document.getElementById(id)));
+  ['whatIlike', 'about', 'contact'].forEach(id => spy.observe(document.getElementById(id)));
   addEventListener('scroll', () => { if (scrollY < innerHeight * 0.3) navLinks.forEach(a => a.classList.remove('is-active')); }, { passive: true });
 
   /* 4) 작업 필터 */
@@ -56,25 +56,25 @@
     items.forEach(it => it.classList.toggle('is-hidden', !(f === 'all' || it.dataset.category === f)));
   }));
 
-  /* 5) 목록에 마우스를 올리면 미리보기가 커서를 따라다녀요 */
-  const preview = $('#preview');
-  if (finePointer && !reduceMotion) {
-    let x = 0, y = 0, cx = 0, cy = 0, on = false;
-    addEventListener('mousemove', e => { x = e.clientX; y = e.clientY; });
-    (function loop() {
-      cx += (x - cx) * 0.14; cy += (y - cy) * 0.14;
-      const tilt = Math.max(Math.min((x - cx) * 0.08, 8), -8);
-      preview.style.transform = `translate(${cx + 28}px, ${cy - 165}px) rotate(${tilt}deg) scale(${on ? 1 : .85})`;
-      requestAnimationFrame(loop);
-    })();
-    items.forEach(it => {
-      it.addEventListener('mouseenter', () => {
-        preview.className = 'preview is-on ' + it.dataset.thumb;
-        on = true;
-      });
-      it.addEventListener('mouseleave', () => { preview.classList.remove('is-on'); on = false; });
-    });
-  }
+  // /* 5) 목록에 마우스를 올리면 미리보기가 커서를 따라다녀요 */
+  // const preview = $('#preview');
+  // if (finePointer && !reduceMotion) {
+  //   let x = 0, y = 0, cx = 0, cy = 0, on = false;
+  //   addEventListener('mousemove', e => { x = e.clientX; y = e.clientY; });
+  //   (function loop() {
+  //     cx += (x - cx) * 0.14; cy += (y - cy) * 0.14;
+  //     const tilt = Math.max(Math.min((x - cx) * 0.08, 8), -8);
+  //     preview.style.transform = `translate(${cx + 28}px, ${cy - 165}px) rotate(${tilt}deg) scale(${on ? 1 : .85})`;
+  //     requestAnimationFrame(loop);
+  //   })();
+  //   items.forEach(it => {
+  //     it.addEventListener('mouseenter', () => {
+  //       preview.className = 'preview is-on ' + it.dataset.thumb;
+  //       on = true;
+  //     });
+  //     it.addEventListener('mouseleave', () => { preview.classList.remove('is-on'); on = false; });
+  //   });
+  // }
 
   /* 6) 프로젝트 상세 모달 */
   const modal = $('#modal');
@@ -105,7 +105,7 @@
   $('#year').textContent = new Date().getFullYear();
   const clock = $('#clock');
   const updateClock = () => {
-    clock.textContent = 'Seoul ' + new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Seoul' }).format(new Date());
+    clock.textContent = 'Seoul, Korea ' + new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Seoul' }).format(new Date());
   };
   updateClock(); setInterval(updateClock, 30000);
   $('#toTop').addEventListener('click', () => scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
