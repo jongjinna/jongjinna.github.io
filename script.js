@@ -56,25 +56,25 @@
     items.forEach(it => it.classList.toggle('is-hidden', !(f === 'all' || it.dataset.category === f)));
   }));
 
-  /* 5) 목록에 마우스를 올리면 미리보기가 커서를 따라다녀요 */
-  const preview = $('#preview');
-  if (finePointer && !reduceMotion) {
-    let x = 0, y = 0, cx = 0, cy = 0, on = false;
-    addEventListener('mousemove', e => { x = e.clientX; y = e.clientY; });
-    (function loop() {
-      cx += (x - cx) * 0.14; cy += (y - cy) * 0.14;
-      const tilt = Math.max(Math.min((x - cx) * 0.08, 8), -8);
-      preview.style.transform = `translate(${cx + 28}px, ${cy - 165}px) rotate(${tilt}deg) scale(${on ? 1 : .85})`;
-      requestAnimationFrame(loop);
-    })();
-    items.forEach(it => {
-      it.addEventListener('mouseenter', () => {
-        preview.className = 'preview is-on ' + it.dataset.thumb;
-        on = true;
-      });
-      it.addEventListener('mouseleave', () => { preview.classList.remove('is-on'); on = false; });
-    });
-  }
+  // /* 5) 목록에 마우스를 올리면 미리보기가 커서를 따라다녀요 */
+  // const preview = $('#preview');
+  // if (finePointer && !reduceMotion) {
+  //   let x = 0, y = 0, cx = 0, cy = 0, on = false;
+  //   addEventListener('mousemove', e => { x = e.clientX; y = e.clientY; });
+  //   (function loop() {
+  //     cx += (x - cx) * 0.14; cy += (y - cy) * 0.14;
+  //     const tilt = Math.max(Math.min((x - cx) * 0.08, 8), -8);
+  //     preview.style.transform = `translate(${cx + 28}px, ${cy - 165}px) rotate(${tilt}deg) scale(${on ? 1 : .85})`;
+  //     requestAnimationFrame(loop);
+  //   })();
+  //   items.forEach(it => {
+  //     it.addEventListener('mouseenter', () => {
+  //       preview.className = 'preview is-on ' + it.dataset.thumb;
+  //       on = true;
+  //     });
+  //     it.addEventListener('mouseleave', () => { preview.classList.remove('is-on'); on = false; });
+  //   });
+  // }
 
   /* 6) 프로젝트 상세 모달 */
   const modal = $('#modal');
